@@ -1,34 +1,33 @@
+import argparse
+
 import cv2
-from ultralytics import YOLO
 
-# โหลด YOLO model
-model = YOLO("yolo11n.pt")
 
-# เปิดกล้องของคอม
-cap = cv2.VideoCapture(0)
+def detect(frame):
+    # ต่อโมเดลที่เทรนเสร็จตรงนี้ในภายหลัง
+    return None
 
-if not cap.isOpened():
-  print("ไม่สามารถเปิดกล้องได้")
-  exit()
 
-while True:
-  ret, frame = cap.read()
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("image", help="Path to a test image")
+    args = parser.parse_args()
 
-  if not ret:
-    print("อ่านภาพจากกล้องไม่ได้")
-    break
+    frame = cv2.imread(args.image)
+    if frame is None:
+        parser.exit(1, f"อ่านภาพไม่ได้: {args.image}\n")
 
-  # ตรวจจับวัตถุ
-  results = model(frame, verbose=False)
+    height, width = frame.shape[:2]
+    print(f"อ่านภาพสำเร็จ: {width} x {height} พิกเซล")
 
-  # วาด Bounding Box
-  output = results[0].plot()
+    detections = detect(frame)
+    if detections is None:
+        print("ยังไม่ได้เชื่อมโมเดล จึงยังไม่นับคน")
+        return
 
-  cv2.imshow("Elevator Object Detection", output)
+    people_count = sum(item["class"] == "person" for item in detections)
+    print(f"ตรวจพบคน: {people_count} คน")
 
-  # กด q เพื่อปิด
-  if cv2.waitKey(1) & 0xFF == ord("q"):
-    break
 
-cap.release()
-cv2.destroyAllWindows()
+if __name__ == "__main__":
+    main()
